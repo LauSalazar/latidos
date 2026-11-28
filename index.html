@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08090a">
+  <title>El cuerpo no cabe en un dato</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="s1">
+
+<canvas id="bgWaves" aria-hidden="true"></canvas>
+
+<!-- Elemento de video: necesario para leer los fotogramas de la cámara. Es diminuto fuera de la pantalla 2. -->
+<video id="cam" playsinline muted autoplay aria-hidden="true"></video>
+
+<main>
+
+  <!-- PANTALLA 1 · INICIO -->
+  <section id="s1" class="screen active" aria-labelledby="t1">
+    <p class="kicker">Creación Digital · prototipo</p>
+    <h1 id="t1">El cuerpo no cabe en un dato</h1>
+    <p class="subtitle">Una experiencia sobre cuerpo, percepción y representación.</p>
+
+    <div class="prose">
+      <p>Durante unos cuatro minutos verás 20 imágenes, una a la vez, cada una durante 10 segundos. Mientras las miras, la cámara trasera y el flash del celular registran, a través de tu dedo, pequeñas variaciones de luz de las que se estima tu pulso.</p>
+      <p>Al terminar podrás descargar esos datos: serán la materia prima de una composición generativa. La aplicación <strong>no interpreta</strong> tu pulso ni dice qué sientes: un número no alcanza para eso.</p>
+    </div>
+
+    <div class="notice" role="note">
+      <strong>Medición experimental. No es un dispositivo médico</strong> y no sirve para diagnosticar ni vigilar la salud.
+      Algunas imágenes pueden resultar incómodas; puedes detener la experiencia en cualquier momento.
+      Todo se procesa en este dispositivo: nada se envía a ningún servidor.
+    </div>
+
+    <div id="bankWarning" class="warn" hidden></div>
+
+    <form id="startForm" class="form" autocomplete="off">
+      <label for="code">Usuario</label>
+      <input id="code" name="code" type="text" inputmode="text" maxlength="24" placeholder="p. ej. P-017" autocapitalize="characters" spellcheck="false" required>
+      <small>Inventa un nombre (letras, números, guion).</small>
+
+      <label class="check">
+        <input id="consent" type="checkbox" required>
+        <span>Entiendo que es una medición experimental, no médica, y que puedo detenerla cuando quiera.</span>
+      </label>
+
+      <button id="btnStart" class="btn primary" type="submit">Comenzar</button>
+    </form>
+  </section>
+
+  <!-- PANTALLA 2 · CONEXIÓN DEL SENSOR -->
+  <section id="s2" class="screen" aria-labelledby="t2">
+    <p class="kicker">Paso 1 de 2</p>
+    <h2 id="t2">Conecta el sensor</h2>
+
+    <ol class="steps">
+      <li>Permite el acceso a la cámara cuando el navegador lo pida.</li>
+      <li>Cubre <b>a la vez</b> la lente de la cámara trasera y el flash con la yema del dedo.</li>
+      <li>Presiona suave, sin apretar. Mantén quietos el dedo y el celular; apoya la mano.</li>
+    </ol>
+
+    <div class="sensor">
+      <div class="sensor-head">
+        <div id="camPreviewSlot" class="cam-slot" aria-hidden="true"></div>
+        <div class="readout">
+          <span class="label">Pulso estimado</span>
+          <span id="bpmValue" class="bpm">—</span>
+          <span class="unit">BPM</span>
+        </div>
+      </div>
+
+      <canvas id="waveS2" class="wave" width="600" height="140" aria-label="Señal de la cámara"></canvas>
+
+      <div class="quality">
+        <div class="quality-top"><span>Calidad de lectura</span><span id="qualityText">—</span></div>
+        <div class="bar"><div id="qualityBar"></div></div>
+      </div>
+
+      <p id="sensorStatus" class="status" role="status" aria-live="polite">Esperando…</p>
+      <p id="sensorDetail" class="detail"></p>
+    </div>
+
+    <div id="sensorError" class="warn" hidden></div>
+
+    <div class="actions">
+      <button id="btnBeginExp" class="btn primary" disabled>Comenzar experimento</button>
+      <button id="btnRetry" class="btn" hidden>Reintentar cámara</button>
+      <button id="btnBack" class="btn ghost">Volver</button>
+    </div>
+    <p id="gateHint" class="detail">El experimento solo puede comenzar cuando haya una señal de pulso estable. No se simula ni se inventa ninguna lectura.</p>
+
+    <details class="compat">
+      <summary>Compatibilidad y limitaciones</summary>
+      <ul>
+        <li>Necesita <b>HTTPS</b> (o localhost) y permiso de cámara.</li>
+        <li><b>Android + Chrome</b>: es el caso mejor soportado; permite encender el flash (linterna) desde el navegador.</li>
+        <li><b>iPhone / Safari</b>: el navegador no deja controlar el flash. La lectura puede ser imposible o poco fiable; la aplicación lo indicará, no lo disimulará.</li>
+        <li>Navegadores integrados en otras apps (Instagram, WhatsApp, etc.) suelen bloquear la cámara: abre el enlace en Chrome o Safari.</li>
+        <li>El movimiento, el frío, la presión excesiva o fundas que tapan el flash empeoran la señal.</li>
+        <li>Es una estimación por fotopletismografía con la cámara del celular: menos precisa que un instrumento clínico.</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- PANTALLA 3 · EXPERIMENTO -->
+  <section id="s3" class="screen" aria-label="Experimento">
+    <div id="stage" class="stage">
+      <img id="imgA" class="layer" alt="">
+      <img id="imgB" class="layer" alt="">
+      <div id="countdown" class="countdown" hidden></div>
+    </div>
+    <div class="hud top">
+      <button id="btnStop" class="btn mini ghost" type="button">Detener</button>
+      <span id="progress" class="progress">— / 20</span>
+    </div>
+    <div class="hud bottom">
+      <canvas id="waveS3" class="wave mini" width="240" height="44" aria-hidden="true"></canvas>
+      <span id="signalDot" class="dot" aria-hidden="true"></span>
+      <span id="signalMsg" class="signal-msg" role="status" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <!-- PANTALLA 4 · RESULTADOS -->
+  <section id="s4" class="screen" aria-labelledby="t4">
+    <p class="kicker" id="endKicker">Fin de la sesión</p>
+    <h2 id="t4">Gracias por mirar.</h2>
+    <p id="endMsg" class="subtitle">La cámara se apagó. Tus datos están listos para descargar.</p>
+
+    <div id="summary" class="summary"></div>
+
+    <h3>Pulso a lo largo de la sesión</h3>
+    <canvas id="timeline" class="timeline" height="200"></canvas>
+    <div id="legend" class="legend"></div>
+    <p class="detail">Cada punto es una estimación calculada con una ventana de hasta 10 s. Los huecos son momentos sin lectura confiable: no se rellenan.</p>
+
+    <h3>Por imagen</h3>
+    <div id="perStim" class="per-stim"></div>
+
+    <div class="notice small">
+      Resumen descriptivo, sin interpretación: la aplicación no asocia ninguna frecuencia con emociones.
+      Medición experimental, no médica.
+    </div>
+
+    <div class="actions col">
+      <button id="btnCsv" class="btn primary">Descargar CSV · lecturas</button>
+      <button id="btnJson" class="btn primary">Descargar JSON · sesión completa</button>
+      <button id="btnRawCsv" class="btn">Descargar CSV · señal cruda de la cámara</button>
+      <button id="btnShare" class="btn" hidden>Compartir / guardar archivos…</button>
+      <button id="btnNew" class="btn ghost">Nueva sesión</button>
+    </div>
+    <p class="detail">Los datos solo existen en esta página: descárgalos antes de cerrarla.</p>
+  </section>
+
+</main>
+
+<script src="ppg.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
