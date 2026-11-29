@@ -26,6 +26,11 @@ images/               banco de imágenes + bank.json
 serve.py              servidor local (opcional)
 tools/make_placeholders.py   regenera el banco de marcadores de posición
 test/ppg.test.js      pruebas del algoritmo (Node)
+generative.js         composición generativa (pantalla 5): datos -> escena -> p5.js
+lib/p5.min.js         p5.js 1.11.3 (copia local, licencia LGPL 2.1; se carga solo al abrir la pantalla 5)
+examples/             sesion_demo_SINTETICA.json (datos sintéticos, solo para desarrollo)
+tools/make_demo_session.js   regenera la sesión sintética
+test/generative.test.js      pruebas del módulo generativo (Node)
 ```
 
 ## 1. Ejecutarla en tu computadora
@@ -116,3 +121,23 @@ Sugerencias: fuentes con licencia clara (Wikimedia Commons, Unsplash, Pexels), g
 - Si se pierde el dedo durante el experimento, las imágenes siguen avanzando (para no alterar la duración de 10 s): esas estimaciones quedan sin BPM y con el evento `senal_perdida`.
 - Los datos viven solo en la página: se pierden si la cierras antes de descargarlos.
 - El navegador no confirma que el flash esté realmente encendido; el estado mostrado proviene de lo que informa el propio navegador.
+
+
+## 7. Composición generativa (pantalla 5)
+
+Al terminar una sesión, el botón **«Ver composición generativa»** (pantalla 4) dibuja los datos con p5.js. También puedes abrir cualquier `_sesion.json` ya descargado con **«Ya tengo una sesión: cargar JSON»** en la pantalla 1 (o arrastrándolo a la página). Descarga **PNG** (3000×3000) y **SVG** vectorial; **«Reproducir sesión»** la dibuja en orden temporal (12× más rápido que la sesión real).
+
+Cómo se lee (todo es dato real, sin efectos añadidos):
+- **Anillo completo** = la sesión, en sentido horario. Cada imagen ocupa el mismo ángulo (10 s). Las marcas de color del borde son etiquetas de categoría, **sin significado emocional**; las imágenes no vistas salen punteadas.
+- **Anillo de onda** (gris claro): la señal cruda de la cámara, sin deriva. La altura es la amplitud medida; la opacidad refleja la calidad de lectura.
+- **Anillo interior** (color): una ondulación por cada estimación de BPM. En cada segundo hay BPM÷60 ondas, el radio sitúa el BPM dentro del rango de esa sesión (escala **relativa**) y el contorno tiembla más cuanto más varió el BPM dentro de esa imagen.
+- **Huecos**: donde no hay dedo, está estabilizando o la calidad es insuficiente no se dibuja nada. No se interpola ni se rellena. Las marcas radiales blancas indican pérdidas y recuperaciones de señal.
+
+Reglas de diseño: determinista (misma sesión => misma imagen; la «firma» sale de un hash de participante + fecha), sin `Math.random()`, sin red, sin lenguaje emocional. El botón «Otra variación» (o `?seed=abc` en la dirección) solo cambia el temblor del contorno con otra semilla, nunca los datos. Todo el mapeo datos -> forma está en el objeto `MAPPING` de `generative.js` y se puede ajustar (`buildScene(json, { mapping: {...} })`).
+
+Uso desde otro código: `GEN.buildScene(json)` es una función pura (sin p5 ni DOM) que devuelve la lista de primitivas; sirve para otras salidas (plotter, Processing, TouchDesigner). `GEN.renderComposition(json, elemento, opciones)` la dibuja con p5.
+
+Detalles a tener en cuenta:
+- Cada ondulación de BPM se ubica según el **instante real** de su último segundo, no según la etiqueta `imagen_orden`. Una estimación calculada justo al cambiar de imagen mira el segundo final de la anterior, y así queda donde corresponde.
+- Si la sesión tiene menos de 30 % de lecturas válidas, la app avisa y dibuja solo lo medido.
+- Pruebas: `node test/generative.test.js`. La sesión de `examples/` es **sintética**: la imagen que produce no es una medición.

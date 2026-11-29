@@ -37,9 +37,9 @@
     <div id="bankWarning" class="warn" hidden></div>
 
     <form id="startForm" class="form" autocomplete="off">
-      <label for="code">Usuario</label>
+      <label for="code">Código anónimo de participante</label>
       <input id="code" name="code" type="text" inputmode="text" maxlength="24" placeholder="p. ej. P-017" autocapitalize="characters" spellcheck="false" required>
-      <small>Inventa un nombre (letras, números, guion).</small>
+      <small>Inventa un código sin datos personales (letras, números, guion).</small>
 
       <label class="check">
         <input id="consent" type="checkbox" required>
@@ -48,6 +48,12 @@
 
       <button id="btnStart" class="btn primary" type="submit">Comenzar</button>
     </form>
+
+    <div class="loadjson">
+      <button id="btnLoadJson" class="btn ghost" type="button">Ya tengo una sesión: cargar JSON y ver la composición</button>
+      <input id="fileJson" type="file" accept=".json,application/json" hidden>
+      <div id="loadMsg" class="warn bad" hidden></div>
+    </div>
   </section>
 
   <!-- PANTALLA 2 · CONEXIÓN DEL SENSOR -->
@@ -144,13 +150,50 @@
     </div>
 
     <div class="actions col">
-      <button id="btnCsv" class="btn primary">Descargar CSV · lecturas</button>
-      <button id="btnJson" class="btn primary">Descargar JSON · sesión completa</button>
+      <button id="btnCompose" class="btn primary">Ver composición generativa</button>
+      <button id="btnCsv" class="btn">Descargar CSV · lecturas</button>
+      <button id="btnJson" class="btn">Descargar JSON · sesión completa</button>
       <button id="btnRawCsv" class="btn">Descargar CSV · señal cruda de la cámara</button>
       <button id="btnShare" class="btn" hidden>Compartir / guardar archivos…</button>
       <button id="btnNew" class="btn ghost">Nueva sesión</button>
     </div>
     <p class="detail">Los datos solo existen en esta página: descárgalos antes de cerrarla.</p>
+  </section>
+
+  <!-- PANTALLA 5 · COMPOSICIÓN GENERATIVA -->
+  <section id="s5" class="screen" aria-labelledby="t5">
+    <p class="kicker" id="compKicker">Composición generativa</p>
+    <h2 id="t5">Tu sesión, hecha forma</h2>
+    <p class="subtitle">Cada anillo es un dato real de la sesión. Donde no hubo lectura, queda un hueco.</p>
+
+    <div id="compWarn" class="warn" hidden></div>
+    <div id="compHost" class="comp-host" aria-live="polite"></div>
+
+    <div class="actions">
+      <button id="btnPlay" class="btn primary">Reproducir sesión</button>
+      <button id="btnPng" class="btn">Descargar PNG</button>
+      <button id="btnSvg" class="btn">Descargar SVG</button>
+    </div>
+    <div class="actions">
+      <button id="btnVar" class="btn mini">Otra variación</button>
+      <button id="btnOrig" class="btn mini ghost" hidden>Volver al original</button>
+    </div>
+    <p id="compSeed" class="detail"></p>
+
+    <details class="compat" open>
+      <summary>Cómo se lee</summary>
+      <ul id="compMapping"></ul>
+      <p id="compStats" class="detail"></p>
+    </details>
+
+    <div class="notice small">
+      La composición traduce medidas a forma; no interpreta el pulso ni dice qué sentiste. Medición experimental, no médica.
+      La «variación» cambia solo el temblor aleatorio del contorno (con semilla), nunca los datos.
+    </div>
+
+    <div class="actions col">
+      <button id="btnCompBack" class="btn ghost">Volver</button>
+    </div>
   </section>
 
 </main>

@@ -674,6 +674,91 @@
     showScreen('s1');
   });
 
+  // ---------- Pantalla 5 · Composición generativa (generative.js + p5.js) ----------
+  const comp = { api: null, session: null, from: 's1', variation: 0 };
+  const ce = {
+    host: $('#compHost'), warn: $('#compWarn'), mapping: $('#compMapping'), stats: $('#compStats'), seed: $('#compSeed'),
+    play: $('#btnPlay'), png: $('#btnPng'), svg: $('#btnSvg'), vari: $('#btnVar'), orig: $('#btnOrig'), back: $('#btnCompBack'),
+    kicker: $('#compKicker'), btnCompose: $('#btnCompose'), btnLoad: $('#btnLoadJson'), file: $('#fileJson'), loadMsg: $('#loadMsg')
+  };
+
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = src; s.onload = resolve; s.onerror = () => reject(new Error('No se pudo cargar ' + src));
+      document.head.appendChild(s);
+    });
+  }
+  async function ensureGenerative() {
+    if (!window.p5) await loadScript('lib/p5.min.js');
+    if (!window.GEN) await loadScript('generative.js');
+  }
+
+  async function openComposition(session, from) {
+    ce.loadMsg.hidden = true;
+    try { await ensureGenerative(); } catch (e) { ce.loadMsg.hidden = false; ce.loadMsg.textContent = e.message + '. Revisa que lib/p5.min.js esté junto a index.html.'; return; }
+    const v = GEN.validateSession(session);
+    if (!v.ok) { ce.loadMsg.hidden = false; ce.loadMsg.textContent = 'No se puede dibujar esta sesión: ' + v.errors.join(' '); return; }
+    if (comp.api) { comp.api.destroy(); comp.api = null; }
+    ce.host.innerHTML = '';
+    comp.session = session; comp.from = from; comp.variation = 0;
+    const urlSeed = new URLSearchParams(location.search).get('seed');
+    showScreen('s5');
+    try {
+      comp.api = GEN.renderComposition(session, ce.host, { variationSeed: urlSeed || '', onPlayEnd: () => { ce.play.textContent = 'Reproducir sesión'; } });
+      if (urlSeed) { comp.variation = -1; }
+      await comp.api.ready;
+    } catch (e) {
+      ce.warn.hidden = false; ce.warn.classList.add('bad'); ce.warn.textContent = 'Error al dibujar: ' + e.message; return;
+    }
+    const w = comp.api.warnings;
+    ce.warn.classList.remove('bad');
+    ce.warn.hidden = !w.length; ce.warn.innerHTML = w.map(esc).join('<br>');
+    ce.kicker.textContent = session.meta && session.meta.sintetico ? 'Composición generativa · datos sintéticos' : 'Composición generativa';
+    ce.mapping.innerHTML = GEN.MAPPING.descriptions.map((d) => '<li>' + esc(d) + '</li>').join('');
+    const st = comp.api.params.stats;
+    ce.stats.textContent = 'Esta sesión: ' + st.estimacionesValidas + ' de ' + st.estimaciones + ' estimaciones con lectura válida · rango ' +
+      (st.bpmMin === null ? 'sin lecturas' : Math.round(st.bpmMin) + '–' + Math.round(st.bpmMax) + ' BPM (la escala radial es relativa a este rango)') + ' · canal ' + (st.canal || 'r').toUpperCase() + '.';
+    updateSeedLine();
+    ce.play.textContent = 'Reproducir sesión';
+  }
+  function updateSeedLine() {
+    const urlSeed = new URLSearchParams(location.search).get('seed');
+    ce.orig.hidden = comp.variation === 0 && !urlSeed;
+    ce.seed.textContent = comp.variation > 0 ? 'Variación n.º ' + comp.variation + ' (solo cambia el temblor con semilla; los datos son los mismos).'
+      : (urlSeed ? 'Variación «' + urlSeed + '» desde la dirección.' : 'Versión determinista: la misma sesión siempre produce esta misma imagen.');
+  }
+
+  ce.btnCompose.addEventListener('click', () => state.result && openComposition(state.result, 's4'));
+  ce.btnLoad.addEventListener('click', () => ce.file.click());
+  async function loadSessionFile(file) {
+    ce.loadMsg.hidden = true;
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      await openComposition(data, 's1');
+    } catch (e) {
+      ce.loadMsg.hidden = false;
+      ce.loadMsg.textContent = 'No se pudo leer «' + file.name + '»: ' + (e instanceof SyntaxError ? 'no es un JSON válido.' : e.message);
+      showScreen('s1');
+    }
+  }
+  ce.file.addEventListener('change', () => { const f = ce.file.files[0]; ce.file.value = ''; loadSessionFile(f); });
+  ce.back.addEventListener('click', () => { if (comp.api) comp.api.stop(); showScreen(comp.from === 's4' && state.result ? 's4' : 's1'); });
+  ce.play.addEventListener('click', () => {
+    if (!comp.api) return;
+    if (ce.play.textContent.startsWith('Detener')) { comp.api.stop(); ce.play.textContent = 'Reproducir sesión'; }
+    else { comp.api.play(); ce.play.textContent = 'Detener reproducción'; }
+  });
+  ce.png.addEventListener('click', async () => { if (!comp.api) return; ce.png.disabled = true; try { await comp.api.exportPNG(3000, 3000); } catch (e) { alert(e.message); } ce.png.disabled = false; });
+  ce.svg.addEventListener('click', () => comp.api && comp.api.exportSVG());
+  ce.vari.addEventListener('click', () => { if (!comp.api) return; comp.variation = Math.max(0, comp.variation) + 1; comp.api.setVariation('v' + comp.variation); ce.play.textContent = 'Reproducir sesión'; updateSeedLine(); });
+  ce.orig.addEventListener('click', () => { if (!comp.api) return; comp.variation = 0; comp.api.setVariation(''); history.replaceState(null, '', location.pathname); updateSeedLine(); });
+  // Arrastrar y soltar un JSON sobre la página
+  addEventListener('dragover', (e) => { if (document.body.dataset.screen === 's5' || document.body.dataset.screen === 's1') { e.preventDefault(); document.body.classList.add('dragging'); } });
+  addEventListener('dragleave', () => document.body.classList.remove('dragging'));
+  addEventListener('drop', (e) => { document.body.classList.remove('dragging'); const f = e.dataTransfer && e.dataTransfer.files[0]; if (f && /json$/i.test(f.name)) { e.preventDefault(); loadSessionFile(f); } });
+
   addEventListener('pagehide', () => stopSensor());
 
   loadBank();
