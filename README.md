@@ -1,6 +1,6 @@
 # El cuerpo no cabe en un dato — prototipo
 
-Aplicación web (HTML + CSS + JavaScript, sin dependencias ni servidores externos) que muestra 20 imágenes durante 10 s cada una mientras estima el pulso del participante con la cámara trasera y el flash del celular (fotopletismografía, PPG). Todo se procesa en el dispositivo; nada se envía a ningún lado.
+Aplicación web (HTML + CSS + JavaScript, sin dependencias ni servidores externos) que muestra 20 imágenes durante 3 s cada una mientras estima el pulso del participante con la cámara trasera y el flash del celular (fotopletismografía, PPG). Todo se procesa en el dispositivo; nada se envía a ningún lado.
 
 > Medición experimental. No es un dispositivo médico. La aplicación no interpreta el pulso como emoción.
 
@@ -88,7 +88,7 @@ Compatibilidad:
 
 - **Pantalla 1**: título, explicación, aviso de medición experimental, código anónimo y consentimiento.
 - **Pantalla 2**: pide la cámara trasera, intenta encender el flash (`torch`), muestra la onda, BPM estimado y calidad. **Solo permite comenzar con señal estable.**
-- **Pantalla 3**: cuenta atrás de 3 s y 20 imágenes en orden aleatorio (generador criptográfico, algoritmo Fisher–Yates), 10 s cada una, con fundido suave. Progreso discreto («4 / 20»), botón *Detener*, indicador mínimo de señal. La categoría **no** se muestra al participante. La pantalla se mantiene encendida (Wake Lock) si el navegador lo permite.
+- **Pantalla 3**: cuenta atrás de 3 s y 20 imágenes en orden aleatorio (generador criptográfico, algoritmo Fisher–Yates), 3 s cada una, con fundido suave. Progreso discreto («4 / 20»), botón *Detener*, indicador mínimo de señal. La categoría **no** se muestra al participante. La pantalla se mantiene encendida (Wake Lock) si el navegador lo permite.
 - **Pantalla 4**: apaga cámara y flash, resumen, gráfica de BPM a lo largo del tiempo con las imágenes marcadas, detalle por imagen (mín/mediana/máx, sin promedio global) y descargas.
 
 ### Cómo se estima el pulso (`ppg.js`)
@@ -101,24 +101,24 @@ Tres descargas:
 - `…_sesion.json`: todo lo anterior más metadatos (orden aleatorio, navegador, flash, parámetros del algoritmo), la lista de `estimulos` con inicio/fin (ISO y ms), los `eventos` (señal perdida, dedo recuperado, página oculta, detenido) y la señal cruda.
 - `…_senal-cruda.csv`: R, G, B por fotograma (~30/s) con la imagen vista en ese instante. Es el dato original: permite recalcular con otro algoritmo.
 
-Notas para la composición generativa: cada estimación usa una ventana de hasta 10 s hacia atrás, igual a la duración de una imagen. Por eso casi todas las estimaciones mezclan la imagen actual con la anterior: `fraccion_ventana_en_imagen_actual` indica qué parte de la ventana corresponde a la imagen asociada (1 = toda). Las estimaciones más «limpias» por imagen son las de los últimos segundos de cada una; para un análisis fino por imagen usa la señal cruda (`…_senal-cruda.csv`), que sí está asociada fotograma a fotograma. No se calcula ni se descarga ningún «promedio de sesión».
+Notas para la composición generativa: cada estimación usa una ventana de hasta 10 s hacia atrás, aunque cada imagen dura 3 s. Por eso muchas estimaciones mezclan varias imágenes consecutivas: `fraccion_ventana_en_imagen_actual` indica qué parte de la ventana corresponde a la imagen asociada (1 = toda). Las estimaciones más «limpias» por imagen son las de los últimos segundos de cada una; para un análisis fino por imagen usa la señal cruda (`…_senal-cruda.csv`), que sí está asociada fotograma a fotograma. No se calcula ni se descarga ningún «promedio de sesión».
 
 ## 5. Reemplazar el banco de imágenes
 
-Las 20 imágenes incluidas son **marcadores de posición abstractos generados por código, no fotografías** (no pude descargar fotos desde mi entorno y no quise incluir material sin licencia). Para usar fotografías reales:
+El banco usa las nuevas fotografías incluidas en `images/` para las piezas disponibles. Las pocas entradas restantes usan marcadores SVG temporales hasta que se incorporen sus fotografías.
 
 1. Copia tus archivos a `images/` (JPG/WebP, ideal vertical ~1080×1920, < 400 KB cada uno).
-2. Edita `images/bank.json`: por cada entrada cambia `archivo` (y `credito`). Debe haber **exactamente 20 imágenes, 4 por cada una de las 5 categorías** (`amenaza_tension`, `caos_saturacion`, `extraneza_incomodidad`, `excitacion_positiva`, `neutralidad`); si no, la app lo avisa y no arranca.
-3. Cambia `"marcador_de_posicion": true` a `false`.
+2. Edita `images/bank.json`: por cada entrada cambia `archivo` y `credito`. Debe haber exactamente 20 imágenes, 4 por cada una de las 5 categorías.
+3. Mantén cada identificador estable para que las sesiones registradas sigan pudiendo vincularse a la misma imagen.
 
-Sugerencias: fuentes con licencia clara (Wikimedia Commons, Unsplash, Pexels), guardando autor y licencia en `credito`. Para fotografías perturbadoras, valora el aspecto ético con tu docente/comité y mantén el aviso previo y la opción de detener.
+Sugerencias: usa archivos con licencia clara y guarda autor y licencia en `credito`. Para fotografías perturbadoras, mantén el aviso previo y la opción de detener.
 
 ## 6. Limitaciones conocidas
 
 - La PPG con cámara es una **estimación**; no sustituye un instrumento clínico y es sensible al movimiento, la presión, el frío y la luz.
 - El navegador puede ajustar solo la exposición de la cámara y atenuar la señal; por eso se exige calidad estable antes de empezar.
 - Si la pantalla se apaga o el navegador pasa a segundo plano, el sistema operativo puede detener la cámara; se registra como evento y la sesión se marca como interrumpida si la cámara se corta.
-- Si se pierde el dedo durante el experimento, las imágenes siguen avanzando (para no alterar la duración de 10 s): esas estimaciones quedan sin BPM y con el evento `senal_perdida`.
+- Si se pierde el dedo durante el experimento, las imágenes siguen avanzando (para no alterar la duración de 3 s por imagen): esas estimaciones quedan sin BPM y con el evento `senal_perdida`.
 - Los datos viven solo en la página: se pierden si la cierras antes de descargarlos.
 - El navegador no confirma que el flash esté realmente encendido; el estado mostrado proviene de lo que informa el propio navegador.
 
@@ -128,7 +128,7 @@ Sugerencias: fuentes con licencia clara (Wikimedia Commons, Unsplash, Pexels), g
 Al terminar una sesión, el botón **«Ver composición generativa»** (pantalla 4) dibuja los datos con p5.js. También puedes abrir cualquier `_sesion.json` ya descargado con **«Ya tengo una sesión: cargar JSON»** en la pantalla 1 (o arrastrándolo a la página). Descarga **PNG** (3000×3000) y **SVG** vectorial; **«Reproducir sesión»** la dibuja en orden temporal (12× más rápido que la sesión real).
 
 Cómo se lee (todo es dato real, sin efectos añadidos):
-- **Anillo completo** = la sesión, en sentido horario. Cada imagen ocupa el mismo ángulo (10 s). Las marcas de color del borde son etiquetas de categoría, **sin significado emocional**; las imágenes no vistas salen punteadas.
+- **Anillo completo** = la sesión, en sentido horario. Cada imagen ocupa el mismo ángulo (3 s). Las marcas de color del borde son etiquetas de categoría, **sin significado emocional**; las imágenes no vistas salen punteadas.
 - **Anillo de onda** (gris claro): la señal cruda de la cámara, sin deriva. La altura es la amplitud medida; la opacidad refleja la calidad de lectura.
 - **Anillo interior** (color): una ondulación por cada estimación de BPM. En cada segundo hay BPM÷60 ondas, el radio sitúa el BPM dentro del rango de esa sesión (escala **relativa**) y el contorno tiembla más cuanto más varió el BPM dentro de esa imagen.
 - **Huecos**: donde no hay dedo, está estabilizando o la calidad es insuficiente no se dibuja nada. No se interpola ni se rellena. Las marcas radiales blancas indican pérdidas y recuperaciones de señal.

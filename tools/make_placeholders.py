@@ -109,7 +109,7 @@ bank = {
     'version': 1,
     'descripcion': 'Banco de imágenes MARCADOR DE POSICIÓN (abstractas, generadas por código). Sustituir por fotografías reales.',
     'marcador_de_posicion': True,
-    'duracion_segundos': 10,
+    'duracion_segundos': 3,
     'categorias': {c[0]: c[1] for c in CATS},
     'imagenes': []
 }

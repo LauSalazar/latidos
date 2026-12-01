@@ -21,15 +21,15 @@ const CAT = bank.categorias;
 const order = bank.imagenes.slice();
 for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
 
-const DUR = 10000, T0 = new Date('2026-11-29T15:00:00Z');
+const DUR = 3000, T0 = new Date('2026-11-29T15:00:00Z');
 const estimulos = order.map((im, i) => ({ orden: i + 1, id: im.id, categoria: im.categoria, categoria_nombre: CAT[im.categoria], archivo: im.archivo, inicio_ms: i * DUR, fin_ms: (i + 1) * DUR, duracion_ms: DUR }));
 const base = estimulos.map(() => V.bpmC + rnd() * V.spread);            // BPM base arbitrario por imagen (sintético)
 const bpmAt = (t) => { const i = Math.min(19, Math.floor(t / DUR)); return base[i] + 2.2 * Math.sin(t / 2300) + 0.8 * Math.sin(t / 700); };
 
-let LOST = [63000, 69500];          // sin dedo
-let LOWQ = [124000, 129500];
+let LOST = [18000, 20500];          // sin dedo
+let LOWQ = [38000, 41000];
 if (CUSTOM && !SAME_PHYS) {
-  const a = Math.round((20000 + vr() * 70000) / 1000) * 1000, b = Math.round((110000 + vr() * 70000) / 1000) * 1000;
+  const a = Math.round((3000 + vr() * 51000) / 1000) * 1000, b = Math.round((33000 + vr() * 21000) / 1000) * 1000;
   LOST = [a, a + 2500 + Math.round(vr() * 7000)]; LOWQ = [b, b + 3000 + Math.round(vr() * 6000)];
 }        // dedo presente, lectura insuficiente
 const inLost = (t) => t >= LOST[0] && t < LOST[1];
@@ -39,7 +39,7 @@ const stabilizing = (t) => t >= LOST[1] && t < LOST[1] + 8500;
 // señal cruda a ~30 fps
 const senal_cruda = [];
 let phase = 0, t = 0;
-while (t < 200000) {
+while (t < 60000) {
   const dt = 33.3 + gauss() * 2.5; t += dt;
   const lost = inLost(t), low = inLow(t);
   phase += (bpmAt(t) / 60) * dt / 1000;
@@ -52,7 +52,7 @@ while (t < 200000) {
 }
 
 const estimaciones = [];
-for (let k = 1; k <= 199; k++) {
+for (let k = 1; k <= 59; k++) {
   const tt = k * 1000, o = estimulos[Math.min(19, Math.floor(tt / DUR))];
   let st = 'ok', bpm = +bpmAt(tt).toFixed(1), q = Math.round(88 + rnd() * 12), cover = true;
   if (inLost(tt)) { st = 'sin_dedo'; bpm = null; q = 0; cover = false; }
@@ -69,8 +69,8 @@ for (let k = 1; k <= 199; k++) {
 const sesion = {
   meta: {
     aplicacion: 'El cuerpo no cabe en un dato', version: '0.1.0', participante: CUSTOM ? 'SINT-' + SEED : 'DEMO-SINTETICO',
-    fecha_hora_inicio_iso: T0.toISOString(), fecha_hora_inicio_local: '2026-11-29 10:00:00', tiempo_total_ms: 200000,
-    estado: 'completa', motivo: null, imagenes_mostradas: 20, imagenes_previstas: 20, duracion_imagen_s: 10,
+    fecha_hora_inicio_iso: T0.toISOString(), fecha_hora_inicio_local: '2026-11-29 10:00:00', tiempo_total_ms: 60000,
+    estado: 'completa', motivo: null, imagenes_mostradas: 20, imagenes_previstas: 20, duracion_imagen_s: 3,
     orden_aleatorio_ids: order.map((o) => o.id),
     sintetico: true,
     aviso: 'DATOS SINTÉTICOS generados por tools/make_demo_session.js solo para desarrollo. No son una medición real.'

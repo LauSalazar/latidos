@@ -41,7 +41,7 @@ check('Una ondulación de BPM por cada estimación válida (ni más ni menos)', 
 const nullTimes = new Set(nullEst.map((e) => e.tiempo_transcurrido_ms));
 check('Ninguna ondulación de BPM en instantes sin lectura', !bpmPrims.some((p) => nullTimes.has(p.t)));
 check('Hay estimaciones nulas en la demo (la prueba es significativa)', nullEst.length >= 10, String(nullEst.length));
-const LOST = [63000, 69500];
+const LOST = demo.eventos.filter((e) => e.tipo === 'senal_perdida' || e.tipo === 'dedo_recuperado').map((e) => e.tiempo_ms);
 const rawPrims = s1.prims.filter((p) => p.layer === 'cruda');
 check('Señal cruda: ningún trazo durante la pérdida de dedo', !rawPrims.some((p) => p.t < LOST[1] && p.t1 > LOST[0]));
 check('Señal cruda: sí hay trazo antes y después de la pérdida', rawPrims.some((p) => p.t1 <= LOST[0]) && rawPrims.some((p) => p.t >= LOST[1]));

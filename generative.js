@@ -63,7 +63,7 @@
       width: 0.0024
     },
     descriptions: [
-      'Cada una de las 20 imágenes ocupa el mismo ángulo del anillo (duraron lo mismo: 10 s). El tiempo avanza en sentido horario, en el orden real en que se vieron.',
+      'Cada una de las 20 imágenes ocupa el mismo ángulo del anillo (duraron lo mismo: 3 s). El tiempo avanza en sentido horario, en el orden real en que se vieron.',
       'Anillo exterior (marcas de colores): una por imagen; el color es solo una etiqueta de categoría, sin significado emocional. Las imágenes no vistas aparecen punteadas.',
       'Anillo de onda: la señal cruda de la cámara (canal rojo, sin deriva). Su altura es la amplitud real medida; su opacidad refleja la calidad de lectura. Se corta donde no había dedo.',
       'Anillo interior: una ondulación por cada estimación de BPM. El número de ondas en cada segundo es el pulso estimado (BPM ÷ 60); el radio sitúa el BPM dentro del rango de esta sesión (escala relativa); el temblor del contorno aumenta con la variación del BPM dentro de esa imagen.',
@@ -168,7 +168,7 @@
     const G = MP.geometry;
     const meta = session.meta;
     const N = v.stats.imagenesPrevistas;
-    const DUR = (meta.duracion_imagen_s || 10) * 1000;
+    const DUR = (meta.duracion_imagen_s || 3) * 1000;
     const variation = opts.variationSeed ? String(opts.variationSeed) : '';
     const seedStr = (meta.participante || '') + '|' + (meta.fecha_hora_inicio_iso || '') + '|' + variation;
     const seed = hashString(seedStr);

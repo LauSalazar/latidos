@@ -20,11 +20,11 @@
   <!-- PANTALLA 1 · INICIO -->
   <section id="s1" class="screen active" aria-labelledby="t1">
     <p class="kicker">Creación Digital · prototipo</p>
-    <h1 id="t1">El cuerpo no cabe en un dato</h1>
+    <h1 id="t1">Latidos</h1>
     <p class="subtitle">Una experiencia sobre cuerpo, percepción y representación.</p>
 
     <div class="prose">
-      <p>Durante unos cuatro minutos verás 20 imágenes, una a la vez, cada una durante 10 segundos. Mientras las miras, la cámara trasera y el flash del celular registran, a través de tu dedo, pequeñas variaciones de luz de las que se estima tu pulso.</p>
+      <p>Durante aproximadamente un minuto verás 20 imágenes, una a la vez, cada una durante 3 segundos. Mientras las miras, la cámara trasera y el flash del celular registran, a través de tu dedo, pequeñas variaciones de luz de las que se estima tu pulso.</p>
       <p>Al terminar podrás descargar esos datos: serán la materia prima de una composición generativa. La aplicación <strong>no interpreta</strong> tu pulso ni dice qué sientes: un número no alcanza para eso.</p>
     </div>
 
@@ -139,7 +139,7 @@
     <h3>Pulso a lo largo de la sesión</h3>
     <canvas id="timeline" class="timeline" height="200"></canvas>
     <div id="legend" class="legend"></div>
-    <p class="detail">Cada punto es una estimación calculada con una ventana de hasta 10 s. Los huecos son momentos sin lectura confiable: no se rellenan.</p>
+    <p class="detail">Cada punto es una estimación calculada con una ventana de hasta 3 s. Los huecos son momentos sin lectura confiable: no se rellenan.</p>
 
     <h3>Por imagen</h3>
     <div id="perStim" class="per-stim"></div>
@@ -150,7 +150,6 @@
     </div>
 
     <div class="actions col">
-      <button id="btnCompose" class="btn primary">Ver composición generativa</button>
       <button id="btnAbstract" class="btn">Ver Imagen Abstracta</button>
       <button id="btnCsv" class="btn">Descargar CSV · lecturas</button>
       <button id="btnJson" class="btn">Descargar JSON · sesión completa</button>

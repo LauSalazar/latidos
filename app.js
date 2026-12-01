@@ -5,7 +5,7 @@
   'use strict';
 
   const APP_VERSION = '0.1.0';
-  const IMG_SECONDS = 10;
+  const IMG_SECONDS = 3;
   const IMG_MS = IMG_SECONDS * 1000;
   const FADE_MS = 800;              // coincide con la transición CSS de .layer
   const READY_STREAK = 4;           // estimaciones "ok" consecutivas para habilitar el experimento
