@@ -731,7 +731,7 @@
       : (urlSeed ? 'Variación «' + urlSeed + '» desde la dirección.' : 'Versión determinista: la misma sesión siempre produce esta misma imagen.');
   }
 
-  ce.btnCompose.addEventListener('click', () => state.result && openComposition(state.result, 's4'));
+  if (ce.btnCompose) ce.btnCompose.addEventListener('click', () => state.result && openComposition(state.result, 's4'));
   ce.btnLoad.addEventListener('click', () => ce.file.click());
   async function loadSessionFile(file) {
     ce.loadMsg.hidden = true;

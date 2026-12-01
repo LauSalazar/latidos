@@ -23,13 +23,13 @@
     { "id": "extraneza_02", "categoria": "extraneza_incomodidad", "archivo": "images/extraneza_02.jpg", "credito": "Fotografía incluida en el proyecto" },
     { "id": "extraneza_03", "categoria": "extraneza_incomodidad", "archivo": "images/extraneza_03.jpg", "credito": "Fotografía incluida en el proyecto" },
     { "id": "extraneza_04", "categoria": "extraneza_incomodidad", "archivo": "images/extraneza_04.jpg", "credito": "Fotografía incluida en el proyecto" },
-    { "id": "excitacion_01", "categoria": "excitacion_positiva", "archivo": "images/excitacion_01.jpg", "credito": "Fotografía incluida en el proyecto" },
-    { "id": "excitacion_02", "categoria": "excitacion_positiva", "archivo": "images/excitacion_02.jpg", "credito": "Fotografía incluida en el proyecto" },
-    { "id": "excitacion_03", "categoria": "excitacion_positiva", "archivo": "images/excitacion_03.jpg", "credito": "Fotografía incluida en el proyecto" },
-    { "id": "excitacion_04", "categoria": "excitacion_positiva", "archivo": "images/excitacion_04.jpg", "credito": "Fotografía incluida en el proyecto" },
+    { "id": "excitacion_01", "categoria": "excitacion_positiva", "archivo": "images/exitacion_01.jpg", "credito": "Fotografía incluida en el proyecto" },
+    { "id": "excitacion_02", "categoria": "excitacion_positiva", "archivo": "images/excitacion_02.svg", "credito": "Marcador SVG temporal" },
+    { "id": "excitacion_03", "categoria": "excitacion_positiva", "archivo": "images/excitacion_03.svg", "credito": "Marcador SVG temporal" },
+    { "id": "excitacion_04", "categoria": "excitacion_positiva", "archivo": "images/excitacion_04.svg", "credito": "Marcador SVG temporal" },
     { "id": "neutralidad_01", "categoria": "neutralidad", "archivo": "images/neutralidad_01.jpg", "credito": "Fotografía incluida en el proyecto" },
     { "id": "neutralidad_02", "categoria": "neutralidad", "archivo": "images/neutralidad_02.jpg", "credito": "Fotografía incluida en el proyecto" },
     { "id": "neutralidad_03", "categoria": "neutralidad", "archivo": "images/neutralidad_03.jpg", "credito": "Fotografía incluida en el proyecto" },
-    { "id": "neutralidad_04", "categoria": "neutralidad", "archivo": "images/neutralidad_04.jpg", "credito": "Fotografía incluida en el proyecto" }
+    { "id": "neutralidad_04", "categoria": "neutralidad", "archivo": "images/neutralidad_04.svg", "credito": "Marcador SVG temporal" }
   ]
 }
