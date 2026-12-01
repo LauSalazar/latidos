@@ -151,13 +151,14 @@
 
     <div class="actions col">
       <button id="btnCompose" class="btn primary">Ver composición generativa</button>
+      <button id="btnAbstract" class="btn">Ver Imagen Abstracta</button>
       <button id="btnCsv" class="btn">Descargar CSV · lecturas</button>
       <button id="btnJson" class="btn">Descargar JSON · sesión completa</button>
       <button id="btnRawCsv" class="btn">Descargar CSV · señal cruda de la cámara</button>
       <button id="btnShare" class="btn" hidden>Compartir / guardar archivos…</button>
       <button id="btnNew" class="btn ghost">Nueva sesión</button>
     </div>
-    <p class="detail">Los datos solo existen en esta página: descárgalos antes de cerrarla.</p>
+    <p class="detail">Los datos solo existen en esta página: descárgalos antes de cerrarlos.</p>
   </section>
 
   <!-- PANTALLA 5 · COMPOSICIÓN GENERATIVA -->
@@ -177,6 +178,7 @@
     <div class="actions">
       <button id="btnVar" class="btn mini">Otra variación</button>
       <button id="btnOrig" class="btn mini ghost" hidden>Volver al original</button>
+      <button id="btnAbstractFromComposition" class="btn mini">Ver Imagen Abstracta</button>
     </div>
     <p id="compSeed" class="detail"></p>
 
@@ -193,6 +195,37 @@
 
     <div class="actions col">
       <button id="btnCompBack" class="btn ghost">Volver</button>
+    </div>
+  </section>
+
+  <!-- PANTALLA 6 · IMAGEN ABSTRACTA -->
+  <section id="s6" class="screen" aria-labelledby="t6">
+    <p class="kicker">Imagen Abstracta</p>
+    <h2 id="t6">La sesión hecha campo de color</h2>
+    <p class="subtitle">Los colores proceden de las imágenes vistas y la forma sigue características de la señal registrada.</p>
+
+    <div id="abstractWarn" class="warn" hidden></div>
+    <canvas id="abstractHost" class="abstract-host" width="720" height="720" aria-label="Imagen abstracta generada desde los datos"></canvas>
+
+    <div class="actions">
+      <button id="btnAbstractManchas" class="btn mini primary" type="button">Manchas</button>
+      <button id="btnAbstractCampo" class="btn mini" type="button">Campo</button>
+      <button id="btnAbstractParticulas" class="btn mini" type="button">Partículas</button>
+      <button id="btnAbstractPng" class="btn mini" type="button">Descargar PNG</button>
+    </div>
+
+    <details class="compat" open>
+      <summary>Cómo se lee</summary>
+      <ul id="abstractMapping"></ul>
+      <p id="abstractStats" class="detail"></p>
+    </details>
+
+    <div class="notice small">
+      Los colores vienen exclusivamente de las imágenes. El nivel de BPM no elige colores ni interpreta emociones.
+    </div>
+
+    <div class="actions col">
+      <button id="btnAbstractBack" class="btn ghost">Volver</button>
     </div>
   </section>
 

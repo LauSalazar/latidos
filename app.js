@@ -44,7 +44,9 @@
     loopOn: false, vfc: null, raf: null, tickTimer: null, uiTimer: 0,
     frames: 0, framesSince: 0, lastRes: null, readyStreak: 0, bpmShown: null, chan: 'r',
     wakeLock: null,
-    exp: null, result: null, sensorGen: 0
+    exp: null, result: null, sensorGen: 0,
+    // ---------- Imagen abstracta ----------
+    session: null, from: 's4', palette: null, model: null, technique: 'manchas'
   };
 
   // ---------- Pantallas ----------
@@ -754,12 +756,86 @@
   ce.svg.addEventListener('click', () => comp.api && comp.api.exportSVG());
   ce.vari.addEventListener('click', () => { if (!comp.api) return; comp.variation = Math.max(0, comp.variation) + 1; comp.api.setVariation('v' + comp.variation); ce.play.textContent = 'Reproducir sesión'; updateSeedLine(); });
   ce.orig.addEventListener('click', () => { if (!comp.api) return; comp.variation = 0; comp.api.setVariation(''); history.replaceState(null, '', location.pathname); updateSeedLine(); });
+  $('#btnAbstractFromComposition').addEventListener('click', () => comp.session && openAbstract(comp.session, 's5'));
   // Arrastrar y soltar un JSON sobre la página
   addEventListener('dragover', (e) => { if (document.body.dataset.screen === 's5' || document.body.dataset.screen === 's1') { e.preventDefault(); document.body.classList.add('dragging'); } });
   addEventListener('dragleave', () => document.body.classList.remove('dragging'));
   addEventListener('drop', (e) => { document.body.classList.remove('dragging'); const f = e.dataTransfer && e.dataTransfer.files[0]; if (f && /json$/i.test(f.name)) { e.preventDefault(); loadSessionFile(f); } });
 
   addEventListener('pagehide', () => stopSensor());
+
+  // ---------- Pantalla 6 · Imagen Abstracta ----------
+  const abstract = { session: null, from: 's4', palette: null, model: null, technique: 'manchas' };
+  const ae = {
+    canvas: $('#abstractHost'), warn: $('#abstractWarn'), mapping: $('#abstractMapping'), stats: $('#abstractStats'),
+    manchas: $('#btnAbstractManchas'), campo: $('#btnAbstractCampo'), particulas: $('#btnAbstractParticulas'),
+    png: $('#btnAbstractPng'), back: $('#btnAbstractBack')
+  };
+
+  async function ensureAbstract() {
+    if (!window.ABS) await loadScript('abstract.js');
+  }
+
+  async function openAbstract(session, from) {
+    ae.warn.hidden = true;
+    try {
+      await ensureAbstract();
+      if (!abstract.palette) abstract.palette = await ABS.paletteFromBank('images/bank.json', ABS.MAPPING.paletteSize);
+    } catch (e) {
+      ae.warn.hidden = false; ae.warn.classList.add('bad'); ae.warn.textContent = e.message; return;
+    }
+
+    abstract.session = session;
+    abstract.from = from;
+    abstract.technique = 'manchas';
+    abstract.model = ABS.buildModel(session, abstract.palette);
+    showScreen('s6');
+    drawAbstract();
+
+    ae.mapping.innerHTML = ABS.MAPPING.descriptions.map((d) => '<li>' + esc(d) + '</li>').join('');
+    const valid = (session.estimaciones || []).filter((e) => e && e.bpm_estimado !== null);
+    ae.stats.textContent = 'Esta sesión: ' + valid.length + ' estimaciones con lectura válida. ' +
+      'Técnica actual: ' + abstract.technique + '. El avance y la reproducción no corresponden a una medición emocional.';
+  }
+
+  function drawAbstract() {
+    if (!abstract.model) return;
+    ae.warn.hidden = true;
+    const size = 720;
+    ae.canvas.width = ae.canvas.height = size;
+    try {
+      const buf = ABS.render(abstract.model, abstract.technique, size);
+      const rgba = ABS.toRGBA8(buf);
+      ae.canvas.getContext('2d').putImageData(new ImageData(rgba, size, size), 0, 0);
+      ae.stats.textContent = 'Esta sesión: ' + abstract.model.slots.length + ' imágenes vistas · técnica ' + abstract.technique + '. Los huecos con menos lecturas pesan menos; nunca se inventan datos.';
+    } catch (e) {
+      ae.warn.hidden = false; ae.warn.classList.add('bad'); ae.warn.textContent = 'Error al dibujar la imagen abstracta: ' + e.message;
+    }
+  }
+
+  function setAbstractTechnique(technique) {
+    abstract.technique = technique;
+    [ae.manchas, ae.campo, ae.particulas].forEach((b) => b.classList.remove('primary'));
+    ({ manchas: ae.manchas, campo: ae.campo, particulas: ae.particulas }[technique]).classList.add('primary');
+    drawAbstract();
+  }
+
+  $('#btnAbstract').addEventListener('click', () => state.result && openAbstract(state.result, 's4'));
+  ae.manchas.addEventListener('click', () => setAbstractTechnique('manchas'));
+  ae.campo.addEventListener('click', () => setAbstractTechnique('campo'));
+  ae.particulas.addEventListener('click', () => setAbstractTechnique('particulas'));
+  ae.png.addEventListener('click', () => {
+    if (!abstract.model) return;
+    ae.canvas.toBlob((blob) => {
+      if (!blob) return;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'cuerpo-dato_imagen-abstracta_' + abstract.technique + '.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    }, 'image/png');
+  });
+  ae.back.addEventListener('click', () => showScreen(abstract.from === 's5' ? 's5' : (abstract.from === 's4' && state.result ? 's4' : 's1')));
 
   loadBank();
 })();

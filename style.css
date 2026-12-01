@@ -127,3 +127,6 @@ small{color:var(--mut);font-size:12px}
 #compMapping{padding-left:18px;margin:10px 0 0;line-height:1.5}
 #compMapping li{margin-bottom:8px}
 body.dragging #s5{outline:1px dashed var(--acc);outline-offset:-8px}
+
+/* Pantalla 6 · imagen abstracta */
+.abstract-host{width:100%;max-width:720px;aspect-ratio:1/1;display:block;margin:4px auto;border:1px solid var(--line);background:#08090a;image-rendering:auto}

@@ -141,3 +141,18 @@ Detalles a tener en cuenta:
 - Cada ondulación de BPM se ubica según el **instante real** de su último segundo, no según la etiqueta `imagen_orden`. Una estimación calculada justo al cambiar de imagen mira el segundo final de la anterior, y así queda donde corresponde.
 - Si la sesión tiene menos de 30 % de lecturas válidas, la app avisa y dibuja solo lo medido.
 - Pruebas: `node test/generative.test.js`. La sesión de `examples/` es **sintética**: la imagen que produce no es una medición.
+
+
+## 8. Previsualizaciones abstractas (experimental, aún sin integrar a la app)
+
+`abstract.js` genera un campo de color difuminado que cubre todo el cuadrado, con tres técnicas (`manchas`, `campo`, `particulas`). Los colores salen de las 20 imágenes del banco (k-means a 6 colores, igual para todos; `examples/paleta_marcadores.json`); el peso, la posición y el movimiento de cada color dependen de la señal registrada durante cada imagen. **Ningún color depende del BPM.**
+
+```bash
+node tools/preview_abstract.js examples/sesion_demo_SINTETICA.json examples/paleta_marcadores.json salida/ 800
+node test/abstract.test.js
+```
+En el navegador, la paleta se calcula con `ABS.paletteFromBank('images/bank.json', 6)` (hay que recalcularla cuando cambies el banco por fotografías reales).
+
+Limitación conocida, medida con sesiones sintéticas: la imagen es **muy sensible**. Cambiar una sola muestra de la señal en 0,01 ya altera el resultado, y dos sesiones con la misma fisiología (solo distinto ruido y orden) difieren tanto como dos sesiones de fisiologías distintas. Es decir, hoy cada imagen es única, pero todavía no es estable respecto del cuerpo (medir dos veces a la misma persona no daría imágenes parecidas). Antes de fijar el mapeo conviene probarlo con sesiones reales de piloto.
+
+**Rayas (técnica B, `campo`).** Capa de rayas que sigue la deformación del campo, aparece por zonas y toma su color de otra región de la misma composición. Parámetros en `MAPPING.stripes` (`strength`, `widthFrac`, `countMin/Max`…); `render(modelo, 'campo-liso')` la dibuja sin rayas. Su cantidad sube con el BPM medio; el ángulo y la fase salen de la huella de la señal (arbitrarios pero reproducibles). Con deformación fuerte aparecen pliegues finos, como en el papel marmoleado; se pueden suavizar bajando `warp.ampMax`.
